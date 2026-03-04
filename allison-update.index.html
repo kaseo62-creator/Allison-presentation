@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operations Update — Allison</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface-raised: #1e2230;
+    --border: #2a2e3d;
+    --text: #e8e9ed;
+    --text-dim: #8b8fa3;
+    --accent: #e03e3e;
+    --accent-soft: rgba(224, 62, 62, 0.12);
+    --green: #2ecc71;
+    --green-soft: rgba(46, 204, 113, 0.12);
+    --amber: #f0a500;
+    --amber-soft: rgba(240, 165, 0, 0.12);
+    --blue: #4a9eff;
+    --blue-soft: rgba(74, 158, 255, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* --- SLIDE SYSTEM --- */
+  .deck {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 48px 64px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(24px);
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  /* --- TYPOGRAPHY --- */
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 2.8rem;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 1rem;
+    margin-bottom: 36px;
+  }
+
+  /* --- NAV --- */
+  .nav {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 8px 20px;
+  }
+
+  .nav button {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .nav button:hover { color: var(--text); background: var(--border); }
+
+  .nav .dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .nav .dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(224, 62, 62, 0.4);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  /* --- CARDS --- */
+  .card-grid {
+    display: grid;
+    gap: 16px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .card-grid.two-col { grid-template-columns: 1fr 1fr; }
+  .card-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  /* --- STAT BLOCKS --- */
+  .stat-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 3.2rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* --- COLOR TAGS --- */
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tag-red { background: var(--accent-soft); color: var(--accent); }
+  .tag-green { background: var(--green-soft); color: var(--green); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-blue { background: var(--blue-soft); color: var(--blue); }
+
+  /* --- PROGRESS BAR --- */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* --- LIST ITEMS --- */
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .item-row:last-child { border-bottom: none; }
+
+  .item-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .item-name { flex: 1; font-weight: 500; }
+  .item-detail { color: var(--text-dim); font-size: 0.9rem; }
+
+  /* --- TITLE SLIDE --- */
+  .title-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .title-slide h1 {
+    font-size: 4rem;
+    margin-bottom: 12px;
+  }
+
+  .title-slide .subtitle {
+    font-size: 1.15rem;
+  }
+
+  .accent-line {
+    width: 60px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 20px auto;
+  }
+
+  /* --- ACTION ITEMS --- */
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .action-item:hover { border-color: var(--accent); }
+
+  .action-check {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .action-item.checked .action-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .action-item.checked .action-check::after {
+    content: '✓';
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .action-item.checked .action-text {
+    text-decoration: line-through;
+    color: var(--text-dim);
+  }
+
+  .action-text { font-weight: 500; line-height: 1.4; }
+  .action-owner { color: var(--text-dim); font-size: 0.82rem; margin-top: 2px; }
+
+  /* --- SLIDE COUNTER --- */
+  .slide-counter {
+    position: fixed;
+    top: 32px;
+    right: 48px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    z-index: 100;
+  }
+
+  /* --- BACKGROUND GLOW --- */
+  .glow {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .glow-red { background: var(--accent); top: -100px; right: -100px; }
+  .glow-blue { background: var(--blue); bottom: -100px; left: -100px; }
+
+  /* --- KEYBOARD HINT --- */
+  .key-hint {
+    position: fixed;
+    top: 32px;
+    left: 48px;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    opacity: 0.5;
+    z-index: 100;
+  }
+
+  .key-hint kbd {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+  }
+
+  /* --- DECISION CARD --- */
+  .decision-card {
+    background: var(--surface);
+    border: 2px solid var(--amber);
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .decision-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--amber);
+  }
+
+  /* Animate children on active slide */
+  .slide.active .card { animation: fadeUp 0.5s ease both; }
+  .slide.active .card:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .card:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .card:nth-child(3) { animation-delay: 0.3s; }
+  .slide.active .card:nth-child(4) { animation-delay: 0.35s; }
+  .slide.active .card:nth-child(5) { animation-delay: 0.4s; }
+  .slide.active .card:nth-child(6) { animation-delay: 0.45s; }
+
+  .slide.active .action-item { animation: fadeUp 0.4s ease both; }
+  .slide.active .action-item:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .action-item:nth-child(2) { animation-delay: 0.15s; }
+  .slide.active .action-item:nth-child(3) { animation-delay: 0.2s; }
+  .slide.active .action-item:nth-child(4) { animation-delay: 0.25s; }
+  .slide.active .action-item:nth-child(5) { animation-delay: 0.3s; }
+  .slide.active .action-item:nth-child(6) { animation-delay: 0.35s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .donut-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="key-hint"><kbd>←</kbd> <kbd>→</kbd> to navigate</div>
+<div class="slide-counter" id="counter">1 / 6</div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide title-slide active" data-index="0">
+    <div class="glow glow-red"></div>
+    <div class="glow glow-blue"></div>
+    <p class="subtitle" style="margin-bottom:8px; text-transform:uppercase; letter-spacing:0.12em; font-size:0.82rem;">Weekly Operations Update</p>
+    <h1>Team &amp; Training<br>Status Report</h1>
+    <div class="accent-line"></div>
+    <p class="subtitle" style="font-size:1rem;">For Allison — Week in Review</p>
+  </div>
+
+  <!-- SLIDE 2: Infractions Overview -->
+  <div class="slide" data-index="1">
+    <h2>Infractions Overview</h2>
+    <p class="subtitle">32 total infractions last week — VsBL dashboard now linked</p>
+    <div class="card-grid three-col" style="margin-bottom: 20px;">
+      <div class="card" style="text-align:center;">
+        <span class="tag tag-red">Highest</span>
+        <div class="stat-number" style="color:var(--accent);">10</div>
+        <div class="stat-label">Missed Checklists</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:31%; background:var(--accent);"></div></div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <span class="tag tag-amber">Moderate</span>
+        <div class="stat-number" style="color:var(--amber);">6</div>
+        <div class="stat-label">Time Punch Adjustments</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:19%; background:var(--amber);"></div></div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <span class="tag tag-blue">Approved</span>
+        <div class="stat-number" style="color:var(--blue);">5</div>
+        <div class="stat-label">Absences — Dir. Mtg / Training</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:16%; background:var(--blue);"></div></div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:20px;">
+      <div>
+        <div class="stat-number" style="font-size:2.4rem;">32</div>
+        <div class="stat-label">Total Infractions</div>
+      </div>
+      <div style="flex:1; color:var(--text-dim); font-size:0.95rem; line-height:1.5; border-left:1px solid var(--border); padding-left:20px;">
+        Daniel updated the VsBL infraction tracker and linked it to this dashboard. The remaining 11 infractions fall across other categories.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: New Hires Pipeline -->
+  <div class="slide" data-index="2">
+    <h2>New Hire Pipeline</h2>
+    <p class="subtitle">13 new hires in the last 2 weeks — 5 started yesterday</p>
+    <div class="card-grid two-col">
+      <div class="card">
+        <span class="tag tag-green">Started Yesterday</span>
+        <div class="item-row">
+          <div class="item-dot" style="background:var(--green);"></div>
+          <div class="item-name">Josue</div>
+          <div class="item-detail">FOH AM</div>
+        </div>
+        <div class="item-row">
+          <div class="item-dot" style="background:var(--green);"></div>
+          <div class="item-name">Giovanni</div>
+          <div class="item-detail">FOH AM</div>
+        </div>
+        <div class="item-row">
+          <div class="item-dot" style="background:var(--green);"></div>
+          <div class="item-name">Avalyn</div>
+          <div class="item-detail">FOH PM</div>
+        </div>
+        <div class="item-row">
+          <div class="item-dot" style="background:var(--green);"></div>
+          <div class="item-name">Natalii</div>
+          <div class="item-detail">FOH PM</div>
+        </div>
+        <div class="item-row">
+          <div class="item-dot" style="background:var(--blue);"></div>
+          <div class="item-name">Mariano</div>
+          <div class="item-detail">BOH Flex</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card" style="text-align:center;">
+          <div class="stat-number" style="color:var(--green);">13</div>
+          <div class="stat-label">New Hires (2 Weeks)</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="stat-number" style="color:var(--amber);">4</div>
+          <div class="stat-label">In Orientation Today</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="stat-number" style="color:var(--blue);">5</div>
+          <div class="stat-label">Orientation Next Tuesday</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="stat-number" style="color:var(--text-dim);">11</div>
+          <div class="stat-label">Still Need Training</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Orientation Fix -->
+  <div class="slide" data-index="3">
+    <h2>Orientation Restructure</h2>
+    <p class="subtitle">3 orientations last week wasn't sustainable. Here's the new plan.</p>
+    <div class="card-grid two-col" style="margin-bottom:20px;">
+      <div class="card" style="border-color:var(--accent);">
+        <span class="tag tag-red">Problem</span>
+        <h2 style="font-size:1.2rem; margin-bottom:8px;">3 Orientations Last Week</h2>
+        <p style="color:var(--text-dim); line-height:1.5;">Running three separate orientation sessions pulled too much time from daily operations. Not scalable with continued hiring volume.</p>
+      </div>
+      <div class="card" style="border-color:var(--green);">
+        <span class="tag tag-green">Solution</span>
+        <h2 style="font-size:1.2rem; margin-bottom:8px;">1 Session on Tuesdays</h2>
+        <p style="color:var(--text-dim); line-height:1.5;">Streamlining to one weekly orientation on Tuesdays. Daniel will jump in to help with the 5am–2pm orientation block.</p>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag tag-amber">Meeting Today</span>
+      <h2 style="font-size:1.1rem; margin-bottom:6px;">Tia Game Plan</h2>
+      <p style="color:var(--text-dim); line-height:1.5;">Meeting with Tia today to build the onboarding game plan for all new hires. This is the coordination session to align everything going forward.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Open Items -->
+  <div class="slide" data-index="4">
+    <h2>Open Items</h2>
+    <p class="subtitle">Two things that need decisions or follow-up</p>
+    <div class="card-grid two-col">
+      <div class="decision-card">
+        <span class="tag tag-amber">Needs Follow-Up</span>
+        <h2 style="font-size:1.2rem; margin-bottom:8px;">Training Dashboard Access for Tia</h2>
+        <p style="color:var(--text-dim); line-height:1.5; margin-bottom:12px;">As of yesterday, Tia still doesn't have access to the Training Dashboard. This blocks her from managing new hire progress.</p>
+        <p style="color:var(--amber); font-weight:600; font-size:0.9rem;">⏳ Status: Still waiting</p>
+      </div>
+      <div class="decision-card">
+        <span class="tag tag-amber">Needs Decision</span>
+        <h2 style="font-size:1.2rem; margin-bottom:8px;">Hawaii Go</h2>
+        <p style="color:var(--text-dim); line-height:1.5; margin-bottom:12px;">Where did we land on this? Based on current duties and workload, Allison doesn't think it's the best decision for the team right now.</p>
+        <p style="color:var(--amber); font-weight:600; font-size:0.9rem;">❓ Status: Needs alignment</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Action Items -->
+  <div class="slide" data-index="5">
+    <h2>Action Items</h2>
+    <p class="subtitle">Click to check off — summary of everything that needs to happen</p>
+    <div id="actions">
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Get Tia access to the Training Dashboard</div>
+          <div class="action-owner">Owner: Allison / IT</div>
+        </div>
+      </div>
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Finalize Tia game plan for all new hire onboarding</div>
+          <div class="action-owner">Owner: Allison + Tia (meeting today)</div>
+        </div>
+      </div>
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Complete orientation for last 5 hires next Tuesday</div>
+          <div class="action-owner">Owner: Allison + Daniel</div>
+        </div>
+      </div>
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Train remaining 11 new hires</div>
+          <div class="action-owner">Owner: Training team</div>
+        </div>
+      </div>
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Make final call on Hawaii Go</div>
+          <div class="action-owner">Owner: Allison + leadership</div>
+        </div>
+      </div>
+      <div class="action-item" onclick="toggleAction(this)">
+        <div class="action-check"></div>
+        <div>
+          <div class="action-text">Address missed checklists — 10 infractions last week</div>
+          <div class="action-owner">Owner: Shift leads</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button onclick="go(-1)" id="prevBtn">‹</button>
+  <div class="dots" id="dots"></div>
+  <button onclick="go(1)" id="nextBtn">›</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+
+  // Build dots
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+
+  // Swipe support
+  let touchStart = 0;
+  document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStart - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) go(diff > 0 ? 1 : -1);
+  });
+
+  function toggleAction(el) {
+    el.classList.toggle('checked');
+  }
+</script>
+
+</body>
+</html>
